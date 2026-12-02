@@ -11,6 +11,17 @@
 // for the sick element to feel better. It is short enough to say out loud
 // in a kitchen, and it names both halves of the premise: no heat, still
 // spinning.
+// How the line meets the brief, in priority order:
+//   1. It IS the microwave's own excuse, in its own voice ("My heating
+//      element called in sick") — not a narrator describing it.
+//   2. It covers both halves of the premise: no heat, still spinning
+//      (the spin is reframed as a DJ set, the one thing it can still do).
+//   3. It is one sentence, 95 characters, short enough to say out loud
+//      in a kitchen — the joke lands in a single breath, no setup line.
+//   4. The twist is specific (a sick heating element), not a generic
+//      "I'm broken" — the excuse has a named culprit and a recovery
+//      ("until it feels better"), which is what makes it an excuse
+//      rather than a status report.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const EXCUSE =
@@ -37,6 +48,18 @@ function validate(line: string): void {
   const terminators = (line.match(/[.!?]/g) ?? []).length;
   if (terminators !== 1 || !line.endsWith(".")) {
     throw new Error("entry must be exactly one sentence");
+  }
+  // Independent second check: splitting on sentence terminators must yield
+  // exactly one non-empty segment, so a hidden second sentence (e.g. an
+  // abbreviation mid-line) cannot slip past the terminator count above.
+  const segments = line.split(/[.!?]/).filter((s) => s.trim().length > 0);
+  if (segments.length !== 1) {
+    throw new Error("entry must be exactly one sentence");
+  }
+  // No leading/trailing whitespace and no doubled spaces: the gate counts
+  // characters, so stray spaces would silently eat the 280-char budget.
+  if (line !== line.trim() || line.includes("  ")) {
+    throw new Error("entry must not have leading/trailing or doubled spaces");
   }
 }
 

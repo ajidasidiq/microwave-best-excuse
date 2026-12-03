@@ -56,6 +56,13 @@ function validate(line: string): void {
   if (segments.length !== 1) {
     throw new Error("entry must be exactly one sentence");
   }
+  // Both halves of the premise must be present: the no-heat half
+  // ("heating") and the still-spinning half ("spinning") — a line
+  // missing either is not the microwave's excuse for this brief.
+  const lower = line.toLowerCase();
+  if (!lower.includes("heating") || !lower.includes("spinning")) {
+    throw new Error("entry must cover both halves: no heat, still spinning");
+  }
   // No leading/trailing whitespace and no doubled spaces: the gate counts
   // characters, so stray spaces would silently eat the 280-char budget.
   if (line !== line.trim() || line.includes("  ")) {
